@@ -1,0 +1,10 @@
+---
+Name: pikselin-elastic-app-search
+---
+SilverStripe\Core\Injector\Injector:
+  Pikselin\AppSearch\Services\AppSearchService:
+    properties:
+      privateAPIKey: '`ELASTICAPPSEARCH_PRIVATE_API_KEY`'
+      apiEndpoint: '`ELASTICAPPSEARCH_API_ENDPOINT`'
+      engineName: '`ELASTICAPPSEARCH_ENGINE_NAME`'
+      appSearchEnvironment: '`ELASTICAPPSEARCH_ENVIRONMENT`'

@@ -1,0 +1,27 @@
+---
+Name: pikselin-app-search-config
+---
+#
+#SilverStripe\Core\Injector\Injector:
+#  SilverStripe\SearchService\Service\IndexConfiguration:
+#    constructor:
+#      index_variant: '`ELASTICAPPSEARCH_ENVIRONMENT`'
+
+## Sample configuration that should  out of the box
+#---
+#Name: pikselin-app-search-config
+#---
+## Enables AppSearch processing of SS objects
+#SilverStripe\CMS\Model\SiteTree:
+#  extensions:
+#    - Pikselin\AppSearch\Extensions\AppSearchObjectExtension
+#
+## Add AppSearch settings to SiteConfig
+#SilverStripe\SiteConfig\SiteConfig:
+#  extensions:
+#    - Pikselin\AppSearch\Extensions\AppSearchSearchSiteConfigExtension
+#
+## Add functions to be used throughout the site.
+#PageController:
+#  extensions:
+#    - Pikselin\AppSearch\Extensions\AppSearchPageControllerExtension
