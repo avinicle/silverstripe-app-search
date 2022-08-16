@@ -1,6 +1,21 @@
 ---
 Name: pikselin-app-search-config
 ---
+SilverStripe\Core\Injector\Injector:
+  Pikselin\AppSearch\Extensions\FileContentSearchExtension:
+    constructor:
+      configuration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
+  Pikselin\AppSearch\Extensions\AppSearchFileExtension:
+    constructor:
+      configuration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
+  Pikselin\AppSearch\Extensions\AppSearchFactoryExtension:
+    constructor:
+      configuration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
+  Pikselin\AppSearch\FileContent\FileContentDocument:
+    constructor:
+      configuration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
+
+
 #
 #SilverStripe\Core\Injector\Injector:
 #  SilverStripe\SearchService\Service\IndexConfiguration:

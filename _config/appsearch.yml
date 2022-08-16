@@ -1,10 +1,25 @@
 ---
-Name: pikselin-elastic-app-search
+Name: pikselin-app-search
+After:
+  - 'silverstripe-search-service-appsearch'
 ---
-SilverStripe\Core\Injector\Injector:
-  Pikselin\AppSearch\Services\AppSearchService:
-    properties:
-      privateAPIKey: '`ELASTICAPPSEARCH_PRIVATE_API_KEY`'
-      apiEndpoint: '`ELASTICAPPSEARCH_API_ENDPOINT`'
-      engineName: '`ELASTICAPPSEARCH_ENGINE_NAME`'
-      appSearchEnvironment: '`ELASTICAPPSEARCH_ENVIRONMENT`'
+Pikselin\AppSearch\Services\IndexFileConfiguration:
+  # enable file content indexing
+  enabled: true
+  # default value for File ShowInSearch
+  indexable_default_value: false
+
+# Customise the file object fields for AppSearch compatability
+Pikselin\AppSearch\FileContent\FileContentDocument:
+  file_content_field: file_content
+  file_id_base: file-
+  file_type_field: file_type
+  document_type_field: document_type
+
+#SilverStripe\Core\Injector\Injector:
+#  Pikselin\AppSearch\Services\AppSearchService:
+#    properties:
+#      privateAPIKey: '`ELASTICAPPSEARCH_PRIVATE_API_KEY`'
+#      apiEndpoint: '`ELASTICAPPSEARCH_API_ENDPOINT`'
+#      engineName: '`ELASTICAPPSEARCH_ENGINE_NAME`'
+#      appSearchEnvironment: '`ELASTICAPPSEARCH_ENVIRONMENT`'

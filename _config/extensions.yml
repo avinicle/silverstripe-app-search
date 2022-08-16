@@ -1,0 +1,10 @@
+---
+Name: pikselin-app-search-extensions
+---
+# Add AppSearch fields to File object
+SilverStripe\Assets\File:
+  extensions:
+    - Pikselin\AppSearch\Extensions\AppSearchFileExtension
+SilverStripe\AssetAdmin\Forms\FileFormFactory:
+  extensions:
+    - Pikselin\AppSearch\Extensions\AppSearchFactoryExtension
