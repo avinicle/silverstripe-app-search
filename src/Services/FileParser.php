@@ -17,16 +17,6 @@ use Smalot\PdfParser\Parser;
  */
 class FileParser
 {
-//    /**
-//     * @var File file data object
-//     */
-//    private $file;
-//
-//    public function __construct(File $file)
-//    {
-//        $this->file = $file;
-//    }
-
     /**
      * Get the parsed contents of the file, ready to be indexed.
      *
