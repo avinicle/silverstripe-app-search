@@ -2,41 +2,20 @@
 Name: pikselin-app-search-config
 ---
 SilverStripe\Core\Injector\Injector:
-  Pikselin\AppSearch\Extensions\FileContentSearchExtension:
-    constructor:
-      configuration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
+  # Add searc-related fields and event triggers for indices.
   Pikselin\AppSearch\Extensions\AppSearchFileExtension:
     constructor:
-      configuration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
+      fileConfiguration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
+      configuration: '%$SilverStripe\SearchService\Service\IndexConfiguration'
+      batchProcessor: '%$SilverStripe\SearchService\Interfaces\BatchDocumentInterface.dataobject'
+
+  # Display new fields to File admin form
   Pikselin\AppSearch\Extensions\AppSearchFactoryExtension:
     constructor:
       configuration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
-  Pikselin\AppSearch\FileContent\FileContentDocument:
+
+  # Register fetch creator
+  SilverStripe\SearchService\Service\DocumentFetchCreatorRegistry:
     constructor:
-      configuration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
+      fileContent: '%$Pikselin\AppSearch\FileContent\FileContentFetchCreator'
 
-
-#
-#SilverStripe\Core\Injector\Injector:
-#  SilverStripe\SearchService\Service\IndexConfiguration:
-#    constructor:
-#      index_variant: '`ELASTICAPPSEARCH_ENVIRONMENT`'
-
-## Sample configuration that should  out of the box
-#---
-#Name: pikselin-app-search-config
-#---
-## Enables AppSearch processing of SS objects
-#SilverStripe\CMS\Model\SiteTree:
-#  extensions:
-#    - Pikselin\AppSearch\Extensions\AppSearchObjectExtension
-#
-## Add AppSearch settings to SiteConfig
-#SilverStripe\SiteConfig\SiteConfig:
-#  extensions:
-#    - Pikselin\AppSearch\Extensions\AppSearchSearchSiteConfigExtension
-#
-## Add functions to be used throughout the site.
-#PageController:
-#  extensions:
-#    - Pikselin\AppSearch\Extensions\AppSearchPageControllerExtension
