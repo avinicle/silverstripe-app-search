@@ -5,6 +5,9 @@ namespace Pikselin\AppSearch\Services;
 use Aspera\Spreadsheet\XLSX\Reader;
 use PhpOffice\PhpWord\IOFactory;
 use SilverStripe\Assets\File;
+use SilverStripe\Control\Director;
+use SilverStripe\Core\Manifest\ModuleResourceLoader;
+use SilverStripe\Core\Path;
 use Smalot\PdfParser\Config;
 use Smalot\PdfParser\Parser;
 
@@ -28,7 +31,7 @@ class FileParser
     {
         if ($file->exists()) {
             if ($this->isPDF($file)) {
-                $this->getPDFContent($file);
+                return $this->getPDFContent($file);
             } elseif ($this->isXLSX($file)) {
                 return $this->getXLSXContent($file);
             } elseif ($this->isWord($file)) {
@@ -93,7 +96,12 @@ class FileParser
 
         // initiate the parser and load the PDF
         $parser = new Parser([], $config);
-        $pdf = $parser->parseFile(ltrim($file->getURL(), '/'));
+
+        // Determine tha full path to th file. This functions runs as a job so "$file->getURL()" doesn't work.
+        $path = Path::join(Director::publicFolder(), $file->getURL());
+
+        // parse PDF content
+        $pdf = $parser->parseFile($path);
 
         // return filename and content of the PDF
         return $this->tidyFileContent($pdf->getText());
@@ -114,8 +122,10 @@ class FileParser
         error_reporting(0);
 
         try {
+            // Determine tha full path to th file. This functions runs as a job so "$file->getURL()" doesn't work.
+            $path = Path::join(Director::publicFolder(), $file->getURL());
 
-            $phpWord = IOFactory::load('assets/' . $file->FileFilename);
+            $phpWord = IOFactory::load($path);
             foreach ($phpWord->getSections() as $section) {
                 foreach ($section->getElements() as $element) {
                     if (method_exists($element, 'getElements')) {
@@ -152,8 +162,11 @@ class FileParser
     {
         // initiate the reader and open the file
         try {
+            // Determine tha full path to th file. This functions runs as a job so "$file->getURL()" doesn't work.
+            $path = Path::join(Director::publicFolder(), $file->getURL());
+
             $reader = new Reader();
-            $reader->open('assets/' . $file->FileFilename);
+            $reader->open($path);
             $sheets = $reader->getSheets();
 
             // start with an empty content string
