@@ -4,6 +4,7 @@ namespace Pikselin\AppSearch\Extensions;
 
 use Pikselin\AppSearch\Services\IndexFileConfiguration;
 use Pikselin\AppSearch\Services\Traits\FileConfigurationAware;
+use SilverStripe\Assets\File;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Extension;
 use SilverStripe\Forms\CheckboxField;
@@ -25,12 +26,16 @@ class AppSearchFactoryExtension extends Extension
      */
     public function __construct(IndexFileConfiguration $config) {
         parent::__construct();
-        $this->setConfiguration($config);
+        $this->setFileConfiguration($config);
     }
 
-    public function updateFormFields(FieldList $fields)
+    public function updateFormFields(FieldList $fields, $controller, $formName, $context)
     {
-        if ($this->getConfiguration()->isFileContentIndexingEnabled()) {
+        /** @var File $record */
+        $record = $context['Record'];
+
+        // Only display the Search on Files (because Images and Folders are subclasses of File:clas.
+        if ($record->ClassName == File::class && $this->getFileConfiguration()->isFileContentIndexingEnabled()) {
             $fields->findOrMakeTab('Editor.Search', 'Search');
 
             $showInSearchField = CheckboxField::create('ShowInSearch', 'Allow file to be searchable?');
