@@ -38,8 +38,9 @@ class SearchResultsPageController extends PageController
         $searchText = $request->getVar('search');
 
         // figure out where we're at if paginating
-        $page = ($request->getVar('page'))
-            ? $request->getVar('page')
+        // SS paginated lists start at 0 but AppSearch current page should start at 1
+        $page = ($request->getVar('start'))
+            ? (int)$request->getVar('start') + 1
             : 1;
 
         // are we including documents? if not, only include pages that have SiteTree record_base_class
@@ -115,10 +116,11 @@ class SearchResultsPageController extends PageController
         $paginatedList = PaginatedList::create($this->parseResults($searchResponse['results']));
 
         if ($searchResponse && $searchResponse['meta']) {
-            $paginatedList = $paginatedList->setCurrentPage($searchResponse['meta']['page']['current'] + 1)
+            $paginatedList = $paginatedList
+                ->setCurrentPage($searchResponse['meta']['page']['current']-1)
                 ->setTotalItems($searchResponse['meta']['page']['total_results'])
                 ->setLimitItems(false)
-                ->setPageStart($searchResponse['meta']['page']['current'] * $searchResponse['meta']['page']['size'])
+                ->setPageStart(($searchResponse['meta']['page']['current'] * $searchResponse['meta']['page']['size']) -1)
                 ->setPageLength($searchResponse['meta']['page']['size']);
         }
 
