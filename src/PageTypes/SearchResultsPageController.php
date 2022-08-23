@@ -2,13 +2,10 @@
 
 namespace Pikselin\AppSearch\PageTypes;
 
-use Elastic\SiteSearch\Client\ClientBuilder;
-use Page;
 use PageController;
 use Pikselin\AppSearch\Services\AppSearchQuerier;
 use SilverStripe\Assets\File;
 use SilverStripe\CMS\Model\SiteTree;
-use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\CheckboxField;
@@ -23,8 +20,15 @@ use SilverStripe\View\ArrayData;
 
 class SearchResultsPageController extends PageController
 {
-    const RESULTS_PER_PAGE = 1;
+    const RESULTS_PER_PAGE = 10;
 
+    /**
+     * Process the search request by using the AppSearchQuerier service.
+     *
+     * @param HTTPRequest $request
+     * @return array|false[]
+     * @throws \Psr\Container\NotFoundExceptionInterface
+     */
     public function index(HTTPRequest $request)
     {
         // quick check to see if a search has been triggered
@@ -48,6 +52,41 @@ class SearchResultsPageController extends PageController
             ? []
             : ['record_base_class' => SiteTree::class];
 
+        $resultsField = [
+            'source_class'=> [
+                'raw' => []
+            ],
+            'record_id'=> [
+                'raw' => []
+            ],
+            'title'=> [
+                'raw' => []
+            ],
+            'link'=> [
+                'raw' => []
+            ],
+            'page_content' => [
+                'snippet' => [
+                    'size' => 300,
+                    'fallback' => true
+                ],
+                'raw' => []
+            ],
+            'file_type'=> [
+                'raw' => []
+            ],
+            'filename'=> [
+                'raw' => []
+            ],
+            'file_content'=> [
+                'snippet' => [
+                    'size' => 300,
+                    'fallback' => true
+                ],
+                'raw' => []
+            ]
+        ];
+
         try {
             $searchParams = [
                 // pagination parameters
@@ -58,43 +97,10 @@ class SearchResultsPageController extends PageController
                 // filters
                 'filters' => $includeDocs,
                 // result fields to fetch
-                'result_fields' => [
-                    'source_class'=> [
-                        'raw' => []
-                    ],
-                    'record_id'=> [
-                        'raw' => []
-                    ],
-                    'title'=> [
-                        'raw' => []
-                    ],
-                    'link'=> [
-                        'raw' => []
-                    ],
-                    'page_content' => [
-                        'snippet' => [
-                            'size' => 300,
-                            'fallback' => true
-                        ],
-                        'raw' => []
-                    ],
-                    'file_type'=> [
-                        'raw' => []
-                    ],
-                    'filename'=> [
-                        'raw' => []
-                    ]
-                ]
+                'result_fields' => $resultsField,
             ];
 
-//            $paginatedList = Injector::inst()->get(AppSearchQuerrier::class)->fetchResults(
-//                trim($request->getVar('search')),
-//                $searchParams
-//            );
-//            var_dump($paginatedList);
-//            die('moo');
-
-            // use the AppSearchQuerrier service to do the search
+            // use the AppSearchQuerier service to do the search
             $searchResponse = Injector::inst()->get(AppSearchQuerier::class)->search(
                 trim($searchText),
                 $searchParams
@@ -102,16 +108,6 @@ class SearchResultsPageController extends PageController
         } catch (\Exception $e) {
             return ['Results' => false, 'isSearch' => true];
         }
-
-//        return [
-//            'Results' => $paginatedList,
-//            'Search' => $search,
-//            'isSearch' => TRUE,
-//        ];
-
-//        if ($searchResponse['info']['page']['total_result_count'] < 1) {
-//            return ['Results' => $Results, 'isSearch' => TRUE];
-//        }
 
         $paginatedList = PaginatedList::create($this->parseResults($searchResponse['results']));
 
@@ -133,16 +129,12 @@ class SearchResultsPageController extends PageController
     }
 
     /**
-     * /**
      * Figures out the 'to', 'from' and 'total' template variables
      *
-     * @param $Pages
-     * @param false $link
-     * @param false $params
-     *
+     * @param array $meta AppSearch results meta array
      * @return \SilverStripe\View\ArrayData
      */
-    public function parseInfo(array $meta, $link = FALSE, $params = FALSE)
+    public function parseInfo(array $meta)
     {
         // get the meta info from the AppSearch meta array
         $total = $meta['page']['total_results'];
@@ -213,22 +205,11 @@ class SearchResultsPageController extends PageController
         return $options[$extension] ?? false;
     }
 
-    private function parseFile($url)
-    {
-        $arrURLParts = explode('/', $url);
-        if (!in_array('assets', $arrURLParts)) {
-            return FALSE;
-        }
-        $FileFileName = implode('/', array_slice($arrURLParts, array_search('assets', $arrURLParts) + 1));
-        $File = File::get()->filter('FileFileName', $FileFileName)->first();
-        return $File;
-    }
-
     /**
      * Takes the results array from AppSearch and turns it into an
      * ArrayList for use in the front-end template
      *
-     * @param $Pages
+     * @param array $results AppSearch search response results array
      *
      * @return \SilverStripe\ORM\ArrayList
      */
@@ -246,40 +227,28 @@ class SearchResultsPageController extends PageController
                 continue;
             }
 
+            // get the DataObject
             $record = $className::get()->byId($id);
             if ($record && $record->canView()) {
-//                $records->push($record);
-
-
                 // get body, and truncate if it's too long (using highlighted version if available)
                 $Body = isset($result['page_content']['snippet']) ? $result['page_content']['snippet'] : '';
-//                $Body = $this->checkForHighlight($result, 'page_content');
+                // replace it with the file_content snippet if this is a file
+                if (isset($result['file_content']['snippet']) && $result['file_content']['snippet'] != '') {
+                    $Body = $result['file_content']['snippet'];
+                }
+
                 if (strlen($Body) > 500) {
                     $Body = $this->truncateBody($Body);
                 }
 
-                $Link = isset($result['link']['raw']) ? $result['link']['raw'] : '';
-
-
-//                // get local URL so every link isn't an external link
-//                if (isset($result['ID'])) {
-//                    $localPage = Page::get_by_id($result['ID']);
-//                    $Link = (!empty($localPage->ID))
-//                        ? $this->getLanguageLink($result, $localPage)
-//                        : $result['url']; // fall back to this, probably because we're testing on a different database from the site the engine is pointed at and the page doesn't exist locally
-//                } else {
-//                    $Link = $result['url']; // we use the full URL if it's a document
-//                }
-
                 $resultsList->push([
                     'Title' => isset($result['title']['raw']) ? $result['title']['raw'] : '',
                     'Body' => $Body,
-                    'Link' => $Link,
-//                    'Score' => $result['_score'],
-//                    'File' => $this->parseFile($result['url']),
-//                    'UpdatedAtShort' => date('d M Y', strtotime($result['updated_at'])),
-//                    'UpdatedAtLong' => date('d F Y', strtotime($result['updated_at'])),
-//                    'Type' => isset($result['_type']) ? $result['_type'] : FALSE,
+                    'Link' => isset($result['link']['raw']) ? $result['link']['raw'] : '',
+                    // This can be used to display any other object fields.
+                    'Object' => $record,
+                    // Could be a helpful check in the template
+                    'isFile' => $record->Classname == File::class
                 ]);
             }
         }

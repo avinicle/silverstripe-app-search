@@ -12,15 +12,17 @@
                         <% loop $Results %>
                             <li class="search-result-block">
                                 <h3 class="title">
-                                    <a href="$Link" class="results-link"<% if $File %> target="_blank"<% end_if %>>
+                                    <a href="$Link" class="results-link"<% if $isFile %> target="_blank"<% end_if %>>
                                         $Title.RAW
                                     </a>
                                 </h3>
                                 <div class="teaser">$Body.RAW</div>
                                 <span class="meta">
-                                  <% if $File %>
-                                      <a href="$Link" class="results-link"<% if $File %> target="_blank"<% end_if %>><span class="dl">Download</span>
-                                  <span class="size">$Top.TidyFileExtension($File.Extension) ($Top.TidyFileSize($File.Size))</span></a>
+                                  <% if $isFile %>
+                                      <a href="$Link" class="results-link" target="_blank">
+                                        <span class="dl">Download</span>
+                                        <span class="size">$Top.TidyFileExtension($Object.Extension) ($Top.TidyFileSize($Object.Size))</span>
+                                      </a>
                                   <% end_if %>
                                 </span>
                             </li>
