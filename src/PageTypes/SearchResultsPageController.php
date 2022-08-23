@@ -121,47 +121,11 @@ class SearchResultsPageController extends PageController
         }
 
         return [
-            'Info' => $this->parseInfo($searchResponse['meta']),
+            'Info' => AppSearchQuerier::parseInfo($searchResponse['meta']),
             'Results' => $paginatedList,
             'Search' => $searchText,
             'isSearch' => true,
         ];
-    }
-
-    /**
-     * Figures out the 'to', 'from' and 'total' template variables
-     *
-     * @param array $meta AppSearch results meta array
-     * @return \SilverStripe\View\ArrayData
-     */
-    public function parseInfo(array $meta)
-    {
-        // get the meta info from the AppSearch meta array
-        $total = $meta['page']['total_results'];
-        $total_pages = $meta['page']['total_pages'];
-        $current_page =  $meta['page']['current'];
-        $per_page = $meta['page']['size'];
-
-        // get the 'to' based on current page times per_page
-        $showing_to = $current_page * $per_page;
-
-        // the 'from' number must be the above, but minus per-page
-        // (and plus one for the offset)
-        $showing_from = $showing_to - $per_page + 1;
-
-        // if our 'to' is greater than the total, we must be on the last page of
-        // results, so just use the total
-        if ($showing_to > $total) {
-            $showing_to = $total;
-        }
-
-        // send it back as a nice data array for use in the front-end
-        return ArrayData::create([
-            'Total' => $total,
-            'CurrentPage' => $current_page,
-            'ShowingFrom' => $showing_from,
-            'ShowingTo' => $showing_to,
-        ]);
     }
 
     /**

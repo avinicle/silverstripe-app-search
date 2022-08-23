@@ -168,15 +168,12 @@ class AppSearchQuerier
     /**
      * Figures out the 'to', 'from' and 'total' template variables
      *
-     * @param $Pages
-     * @param false $link
-     * @param false $params
-     *
+     * @param array $meta AppSearch results meta array
      * @return \SilverStripe\View\ArrayData
      */
-    public function parseInfo(array $meta)
+    public static function parseInfo(array $meta)
     {
-        // get the basic info from the Swiftype info array
+        // get the meta info from the AppSearch meta array
         $total = $meta['page']['total_results'];
         $total_pages = $meta['page']['total_pages'];
         $current_page =  $meta['page']['current'];
