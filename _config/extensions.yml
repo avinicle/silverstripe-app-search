@@ -11,7 +11,6 @@ SilverStripe\AssetAdmin\Forms\FileFormFactory:
   extensions:
     - Pikselin\AppSearch\Extensions\AppSearchFactoryExtension
 
-
 ## Optional: copy these to your site's config
 ## Enables AppSearch processing of SS objects
 #SilverStripe\CMS\Model\SiteTree:

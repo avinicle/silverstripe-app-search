@@ -4,14 +4,14 @@ namespace Pikselin\AppSearch\PageTypes;
 
 use Page;
 
-class SearchPage extends Page
+class SearchResultsPage extends Page
 {
     private static $description = 'Search results page';
-    private static $singular_name = 'Search page';
+    private static $singular_name = 'Search results page';
     private static $plural_name = 'Search pages';
     private static $can_be_root = TRUE;
     private static $icon_class = 'font-icon-p-search';
-    private static $table_name = 'SearchPage';
+    private static $table_name = 'SearchResultsPage';
 
     private static $allowed_children = [];
 

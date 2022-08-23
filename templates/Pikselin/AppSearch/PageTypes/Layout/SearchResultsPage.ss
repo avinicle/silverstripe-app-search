@@ -10,7 +10,7 @@
                     </div>
                     <ul class="no-bullets">
                         <% loop $Results %>
-                            <li class="search-result-block" data-score="$Score">
+                            <li class="search-result-block">
                                 <h3 class="title">
                                     <a href="$Link" class="results-link"<% if $File %> target="_blank"<% end_if %>>
                                         $Title.RAW
@@ -30,7 +30,7 @@
                     <div>No results for that search.</div>
                 <% end_if %>
             </div>
-            <% include Pikselin\Includes\PaginationAppSearch %>
+            <% with $Results %><% include Pikselin\AppSearch\PageTypes\Includes\Pagination %><% end_with %>
         </div>
     </div>
 </div>

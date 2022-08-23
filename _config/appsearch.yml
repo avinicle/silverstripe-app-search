@@ -18,4 +18,3 @@ Pikselin\AppSearch\FileContent\FileContentDocument:
   file_content_field: file_content
   # Prefixed to the file id, which becomes the identifier indexed to AppSearch
   file_id_base: file-
-

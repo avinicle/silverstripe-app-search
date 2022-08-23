@@ -2,7 +2,7 @@
 Name: pikselin-app-search-config
 ---
 SilverStripe\Core\Injector\Injector:
-  # Add searc-related fields and event triggers for indices.
+  # Add search-related fields and event triggers for indices.
   Pikselin\AppSearch\Extensions\AppSearchFileExtension:
     constructor:
       fileConfiguration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
@@ -18,4 +18,10 @@ SilverStripe\Core\Injector\Injector:
   SilverStripe\SearchService\Service\DocumentFetchCreatorRegistry:
     constructor:
       fileContent: '%$Pikselin\AppSearch\FileContent\FileContentFetchCreator'
+
+  # AppSearch client using enterprise
+  Pikselin\AppSearch\Services\AppSearchService:
+    properties:
+      privateAPIKey: '`APP_SEARCH_API_KEY`'
+      apiEndpoint: '`APP_SEARCH_ENDPOINT`'
 
