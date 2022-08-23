@@ -9,6 +9,12 @@ use SilverStripe\Core\Injector\Injector;
 use SilverStripe\SearchService\Extensions\SearchServiceExtension;
 use SilverStripe\SearchService\Interfaces\IndexingInterface;
 
+/**
+ * Created our own AppSearchService because app-search-php is deprecated but silverstripe-search-service
+ * still uses it.
+ *
+ * TODO: It contains enterprise-search-php module code but it doesn't seem to work at this point.
+ */
 class AppSearchService
 {
     use Injectable;

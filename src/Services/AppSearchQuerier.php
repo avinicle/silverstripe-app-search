@@ -14,6 +14,13 @@ use SilverStripe\ORM\FieldType\DBText;
 use SilverStripe\ORM\PaginatedList;
 use SilverStripe\View\ArrayData;
 
+/**
+ * AppSearch search-related functions.
+ *
+ * TODO:
+ * Has enterprise-search-php module code but that doesn't seem to work. We'll have to use that at some point though
+ * because elastic/app-search-php is deprecated.
+ */
 class AppSearchQuerier
 {
     use Injectable;
