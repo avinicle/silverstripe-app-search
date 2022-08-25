@@ -2,53 +2,61 @@
 
 namespace Pikselin\AppSearch\Extensions;
 
-use Pikselin\AppSearch\FileContent\FileContentDocument;
+use Pikselin\AppSearch\Services\FileParser;
 use Pikselin\AppSearch\Services\IndexFileConfiguration;
 use Pikselin\AppSearch\Services\Traits\FileConfigurationAware;
-use SilverStripe\Core\Config\Configurable;
+use SilverStripe\Core\Extensible;
 use SilverStripe\ORM\DataExtension;
-use SilverStripe\SearchService\DataObject\DataObjectBatchProcessor;
-use SilverStripe\SearchService\Service\IndexConfiguration;
-use SilverStripe\SearchService\Service\Traits\BatchProcessorAware;
-use SilverStripe\SearchService\Service\Traits\ConfigurationAware;
-use SilverStripe\SearchService\Service\Traits\ServiceAware;
-use SilverStripe\Versioned\Versioned;
 
 /**
- * Extension for the File dataobject:
- *  - add AppSearch fields to the File data object
- *  - configurable default value for ShowInSearch
- *  - trigger indexing-related activities onPublish/onDelete and other such events
+ * Extension for the File DataObject.
+ * - configurable default value for ShowInSearch
+ * - adds the file contents to the search index via the FileParser service set by injection.
  */
 class AppSearchFileExtension extends DataExtension
 {
-    use Configurable;
-    use ConfigurationAware;
+    use Extensible;
     use FileConfigurationAware;
-    use BatchProcessorAware;
-    use ServiceAware;
-
-    private static $db = [
-        'AppSearchID' => 'Varchar',
-        'SearchIndexed' => 'Datetime'
-    ];
 
     /**
-     * AppSearchFileExtension constructor
-     *
-     * @param IndexFileConfiguration $fileConfig
-     * @param IndexConfiguration $config
-     * @param DataObjectBatchProcessor $batchProcessor
+     * @var FileParser
      */
-    public function __construct(
-        IndexFileConfiguration $fileConfig,
-        IndexConfiguration $config,
-        DataObjectBatchProcessor $batchProcessor
-    ) {
-        parent::__construct();
-        $this->setFileConfiguration($fileConfig);
-        $this->setConfiguration($config);
-        $this->setBatchProcessor($batchProcessor);
+    public $fileParser;
+
+    /**
+     * @var array
+     */
+    private static $dependencies = [
+        'fileConfiguration' => '%$' . IndexFileConfiguration::class,
+        'fileParser' => '%$' .  FileParser::class,
+    ];
+
+//    private static $db = [
+//        'AppSearchID' => 'Varchar',
+//    ];
+
+    /**
+     * Parse the contents of the file (pdf, doc, xls) via the file parser service
+     * and adds it to the attributes to be indexed.
+     *
+     * This is an extension point from the silverstripe-search-service module to be able to add any other fields/
+     * attributes to be indexed to search for this DataObject so it should just apply for Files.
+     *
+     * @param $attributes
+     * @return void
+     * @throws \Exception
+     */
+    public function updateSearchAttributes(&$attributes)
+    {
+        // Parse file contents and add it to array of fields to be indexed.
+        $fileContentField = $this->getFileConfiguration()->FileContentField();
+        if ($this->getFileParser()) {
+            // Use the FileParser service
+            $fileContent = $this->getFileParser()->getFileContent($this->owner);
+
+            // Add it to the attributes to be indexed in DataObjectDocument.php
+            $attributes[$fileContentField] = $fileContent;
+        }
     }
 
     /**
@@ -73,53 +81,21 @@ class AppSearchFileExtension extends DataExtension
     }
 
     /**
-     * Add file contents into index on publish.
-     *
-     * @return void
+     * @return FileParser|null
      */
-    public function onAfterPublish()
+    public function getFileParser(): ?FileParser
     {
-        if ($this->getFileConfiguration()->isFileContentIndexingEnabled()) {
-            $this->addToIndexes();
-        }
+        return $this->fileParser;
     }
 
     /**
-     * When unpublishing this item, remove from search
+     * @param FileParser $fileParser
+     * @return $this
      */
-    public function onAfterUnpublish(): void
+    public function setFileParser(FileParser $fileParser): self
     {
-        $this->owner->removeFromIndexes();
-    }
+        $this->fileParser = $fileParser;
 
-    /**
-     * Before deleting this record ensure that it is removed from search.
-     * @throws Exception
-     */
-    public function onAfterDelete()
-    {
-        if (!$this->owner->hasExtension(Versioned::class)) {
-            $this->owner->removeFromIndexes();
-        }
-    }
-
-    /**
-    * Index the contents of this file into search or queue if configured to do so
-    *
-    * @return void
-    */
-    public function addToIndexes(): void
-    {
-        $document = FileContentDocument::create($this->owner);
-        $this->getBatchProcessor()->addDocuments([$document]);
-    }
-
-    /**
-     * Remove the contents of this file from search
-     */
-    public function removeFromIndexes(): void
-    {
-        $document = FileContentDocument::create($this->owner)->setShouldFallbackToLatestVersion();
-        $this->getBatchProcessor()->removeDocuments([$document]);
+        return $this;
     }
 }

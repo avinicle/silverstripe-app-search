@@ -2,17 +2,11 @@
 Name: pikselin-app-search-config
 ---
 SilverStripe\Core\Injector\Injector:
-  Pikselin\AppSearch\Extensions\FileIndexExtension:
+  # Enables the parsing and indexing of file contents.
+  Pikselin\AppSearch\Extensions\AppSearchFileExtension:
     properties:
       fileConfiguration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
       fileParser: '%$Pikselin\AppSearch\Services\FileParser'
-
-#  # Add search-related fields and event triggers for indices.
-#  Pikselin\AppSearch\Extensions\AppSearchFileExtension:
-#    constructor:
-#      fileConfiguration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
-#      configuration: '%$SilverStripe\SearchService\Service\IndexConfiguration'
-#      batchProcessor: '%$SilverStripe\SearchService\Interfaces\BatchDocumentInterface.dataobject'
 
   # Display new fields to File admin form
   Pikselin\AppSearch\Extensions\AppSearchFactoryExtension:
