@@ -8,13 +8,15 @@ Pikselin\AppSearch\Services\IndexFileConfiguration:
   enabled: true
   # default value for File ShowInSearch
   indexable_default_value: true
+  # field name for the parsed contents of a file
+  file_content_field: file_content
 
 # Customise the file object fields for AppSearch compatability
 Pikselin\AppSearch\FileContent\FileContentDocument:
   # To be consistent with the other indexed records via silverstripe-search-service module
   id_field: record_id
   base_class_field: record_base_class
-  # field name for the parsed contents of a file
-  file_content_field: file_content
+#  # field name for the parsed contents of a file
+#  file_content_field: file_content
   # Prefixed to the file id, which becomes the identifier indexed to AppSearch
   file_id_base: file-

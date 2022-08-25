@@ -2,14 +2,22 @@
 Name: pikselin-app-search-extensions
 ---
 # Add AppSearch fields to File object and enable indexing actions
-SilverStripe\Assets\File:
-  extensions:
-    - Pikselin\AppSearch\Extensions\AppSearchFileExtension
+#SilverStripe\Assets\File:
+#  extensions:
+#    - Pikselin\AppSearch\Extensions\AppSearchFileExtension
 
 # Add AppSearch fields to File object admin form
 SilverStripe\AssetAdmin\Forms\FileFormFactory:
   extensions:
     - Pikselin\AppSearch\Extensions\AppSearchFactoryExtension
+
+SilverStripe\Assets\File:
+  extensions:
+    - Pikselin\AppSearch\Extensions\FileIndexExtension
+
+#SilverStripe\CMS\Model\SiteTree:
+#  extensions:
+#    - Pikselin\AppSearch\Extensions\RemoveFileFromDependencyExtension
 
 ## Optional: copy these to your site's config
 ## Enables AppSearch processing of SS objects

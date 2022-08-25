@@ -47,7 +47,6 @@ SilverStripe\SearchService\Service\IndexConfiguration:
               property: Filename
             link:
               property: URL
-        # TODO: remove after testing! no doc search in GHSL
         DocumentPage:
           fields:
             description:

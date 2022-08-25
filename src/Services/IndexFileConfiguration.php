@@ -27,6 +27,12 @@ class IndexFileConfiguration
     private static $indexable_default_value = true;
 
     /**
+     * @var string
+     * @config
+     */
+    private static $file_content_field = 'file_content';
+
+    /**
      * @return bool
      */
     public function isFileContentIndexingEnabled(): bool
@@ -40,5 +46,13 @@ class IndexFileConfiguration
     public function ShowInSearchDefaultValue(): bool
     {
         return $this->config()->get('indexable_default_value');
+    }
+
+    /**
+     * @return string
+     */
+    public function FileContentField(): string
+    {
+        return $this->config()->get('file_content_field');
     }
 }
