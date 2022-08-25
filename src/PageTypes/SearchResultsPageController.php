@@ -16,11 +16,10 @@ use SilverStripe\Forms\TextField;
 use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\FieldType\DBText;
 use SilverStripe\ORM\PaginatedList;
-use SilverStripe\View\ArrayData;
 
 class SearchResultsPageController extends PageController
 {
-    const RESULTS_PER_PAGE = 10;
+    const RESULTS_PER_PAGE = 1;
 
     /**
      * Process the search request by using the AppSearchQuerier service.
