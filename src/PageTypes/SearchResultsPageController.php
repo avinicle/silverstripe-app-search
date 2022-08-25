@@ -131,13 +131,18 @@ class SearchResultsPageController extends PageController
     /**
      * Format our file size for the template
      *
-     * @param $Size
+     * @param $size
      *
      * @return string|string[]
      */
-    public function TidyFileSize($Size)
+    public function TidyFileSize($size)
     {
-        return str_replace(' ', '', $Size);
+        $tidySize = str_replace(' ', '', $size);
+
+        // The proper notation for kilobytes is "kB".
+        $tidySize = str_ireplace('kb', 'kB', $tidySize);
+
+        return $tidySize;
     }
 
     /**
