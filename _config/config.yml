@@ -13,11 +13,6 @@ SilverStripe\Core\Injector\Injector:
     constructor:
       configuration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
 
-#  # Register fetch creator
-#  SilverStripe\SearchService\Service\DocumentFetchCreatorRegistry:
-#    constructor:
-#      fileContent: '%$Pikselin\AppSearch\FileContent\FileContentFetchCreator'
-
   # AppSearch client using enterprise
   Pikselin\AppSearch\Services\AppSearchService:
     properties:
