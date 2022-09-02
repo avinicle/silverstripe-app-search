@@ -1,16 +1,36 @@
 ---
 Name: pikselin-app-search-extensions
+After:
+  - 'silverstripe-search-service-cms'
+Only:
+  moduleexists: 'silverstripe/cms'
 ---
 # Enables the parsing and indexing of file contents.
 # Also includes other file data object tweaks.
 SilverStripe\Assets\File:
   extensions:
     - Pikselin\AppSearch\Extensions\AppSearchFileExtension
+    - SilverStripe\SearchService\Extensions\SearchServiceExtension
 
 # Add AppSearch fields to File object admin form
 SilverStripe\AssetAdmin\Forms\FileFormFactory:
   extensions:
     - Pikselin\AppSearch\Extensions\AppSearchFactoryExtension
+
+# Add AppSearch fields to DataObject admin form
+SilverStripe\CMS\Model\SiteTree:
+  extensions:
+    - Pikselin\AppSearch\Extensions\AppSearchDataObjectExtension
+
+# Add functions to be used throughout the site.
+PageController:
+  extensions:
+    - Pikselin\AppSearch\Extensions\AppSearchPageControllerExtension
+
+#
+SilverStripe\SearchService\DataObject\DataObjectDocument:
+  extensions:
+    - Pikselin\AppSearch\Extensions\DataObjectDocumentExtension
 
 
 

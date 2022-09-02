@@ -31,9 +31,9 @@ class AppSearchFileExtension extends DataExtension
         'fileParser' => '%$' .  FileParser::class,
     ];
 
-//    private static $db = [
-//        'AppSearchID' => 'Varchar',
-//    ];
+    private static $db = [
+        'AppSearchID' => 'Varchar',
+    ];
 
     /**
      * Parse the contents of the file (pdf, doc, xls) via the file parser service

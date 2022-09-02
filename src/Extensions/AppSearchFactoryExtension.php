@@ -44,14 +44,14 @@ class AppSearchFactoryExtension extends Extension
             $searchIndexedField = ReadonlyField::create(
                 'SearchIndexed',
                 _t(__CLASS__.'.LastIndexed',
-                    'Last indexed in search')
+                    'Last indexed in AppSearch')
             );
             $fields->addFieldToTab('Editor.Search', $searchIndexedField);
 
-//            $appSearchIDField = ReadonlyField::create(
-//                'AppSearchID', 'AppSearch ID'
-//            );
-//            $fields->addFieldToTab('Editor.Search', $appSearchIDField);
+            $appSearchIDField = ReadonlyField::create(
+                'AppSearchID', 'AppSearch ID'
+            );
+            $fields->addFieldToTab('Editor.Search', $appSearchIDField);
         }
     }
 }

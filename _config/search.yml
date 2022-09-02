@@ -1,18 +1,20 @@
 ---
 Name: site-app-search-config
 ---
-# Enables AppSearch processing of SS objects
-SilverStripe\CMS\Model\SiteTree:
-  extensions:
-    - SilverStripe\SearchService\Extensions\SearchServiceExtension
-SilverStripe\Assets\File:
-  extensions:
-    - SilverStripe\SearchService\Extensions\SearchServiceExtension
+# Example
 
-# Add functions to be used throughout the site.
-PageController:
-  extensions:
-    - Pikselin\AppSearch\Extensions\AppSearchPageControllerExtension
+# Enables AppSearch processing of SS objects - done by default
+#SilverStripe\CMS\Model\SiteTree:
+#  extensions:
+#    - SilverStripe\SearchService\Extensions\SearchServiceExtension
+#SilverStripe\Assets\File:
+#  extensions:
+#    - SilverStripe\SearchService\Extensions\SearchServiceExtension
+
+## Add functions to be used throughout the site.
+#PageController:
+#  extensions:
+#    - Pikselin\AppSearch\Extensions\AppSearchPageControllerExtension
 
 # AppSearch index config - what objects to index and which fields in each
 SilverStripe\SearchService\Service\IndexConfiguration:
@@ -27,6 +29,8 @@ SilverStripe\SearchService\Service\IndexConfiguration:
               property: LastEdited
             link:
               property: Link
+            classname_short:
+              property: ClassName.ShortName
         HSEventPage:
           fields:
             date:
@@ -47,6 +51,8 @@ SilverStripe\SearchService\Service\IndexConfiguration:
               property: Filename
             link:
               property: URL
+            last_edited:
+              property: LastEdited
         DocumentPage:
           fields:
             description:
