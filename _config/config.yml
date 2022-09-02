@@ -8,16 +8,26 @@ SilverStripe\Core\Injector\Injector:
       fileConfiguration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
       fileParser: '%$Pikselin\AppSearch\Services\FileParser'
 
-  # Display new fields to File admin form
+  # Display new fields in File admin forms.
   Pikselin\AppSearch\Extensions\AppSearchFactoryExtension:
     constructor:
-      configuration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
+      fileConfiguration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
+
+  # Display new fields in DataObject admin forms.
+  Pikselin\AppSearch\Extensions\AppSearchDataObjectExtension:
+    constructor:
+      configuration: '%$SilverStripe\SearchService\Service\IndexConfiguration'
 
   # AppSearch client using enterprise
   Pikselin\AppSearch\Services\AppSearchService:
     properties:
       privateAPIKey: '`APP_SEARCH_API_KEY`'
       apiEndpoint: '`APP_SEARCH_ENDPOINT`'
+
+  # Task for updating ShowInSearch values
+  Pikselin\AppSearch\Tasks\UpdateShowInSearchTask:
+    constructor:
+      fileConfiguration: '%$Pikselin\AppSearch\Services\IndexFileConfiguration'
 
 
 
