@@ -7,6 +7,9 @@ use Pikselin\AppSearch\Services\IndexFileConfiguration;
 use Pikselin\AppSearch\Services\Traits\FileConfigurationAware;
 use SilverStripe\Core\Extensible;
 use SilverStripe\ORM\DataExtension;
+use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\DB;
+use SilverStripe\Versioned\Versioned;
 
 /**
  * Extension for the File DataObject.

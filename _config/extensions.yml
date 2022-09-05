@@ -27,7 +27,7 @@ PageController:
   extensions:
     - Pikselin\AppSearch\Extensions\AppSearchPageControllerExtension
 
-#
+# Populates the AppSearchID value
 SilverStripe\SearchService\DataObject\DataObjectDocument:
   extensions:
     - Pikselin\AppSearch\Extensions\DataObjectDocumentExtension

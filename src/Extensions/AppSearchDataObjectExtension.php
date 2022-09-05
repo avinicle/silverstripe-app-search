@@ -2,18 +2,12 @@
 
 namespace Pikselin\AppSearch\Extensions;
 
-use Pikselin\AppSearch\Services\IndexFileConfiguration;
-use Pikselin\AppSearch\Services\Traits\FileConfigurationAware;
 use SilverStripe\Core\Extensible;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\ORM\DataExtension;
-use SilverStripe\ORM\DataObject;
-use SilverStripe\ORM\DB;
-use SilverStripe\ORM\FieldType\DBDatetime;
 use SilverStripe\SearchService\Service\IndexConfiguration;
 use SilverStripe\SearchService\Service\Traits\ConfigurationAware;
-use SilverStripe\Versioned\Versioned;
 
 /**
  * Add/re-arrange search-related fields for DataObject admin forms.
@@ -63,35 +57,16 @@ class AppSearchDataObjectExtension extends DataExtension
         }
     }
 
-    public function updateSearchAttributes(&$attributes)
+    /**
+     * @throws Exception
+     */
+    public function onAfterPublish()
     {
-        $schema = DataObject::getSchema();
-        $table = $schema->tableForField($this->owner->getDataObject()->ClassName, 'AppSearchID');
-        $dataObject = $this->owner->getDataObject();
+        $this->owner->updateAppSearchID();
+    }
 
-        // TODO: how to leave value empty is object is removed from index???
-
-        if ($table) {
-            $newIdentifier = $attributes['id'];
-            DB::query(sprintf(
-                "UPDATE %s "
-                . "SET AppSearchID = %s "
-                . "WHERE ID = %s",
-                $table,
-                $newIdentifier,
-                $dataObject->ID
-            ));
-
-            if ($dataObject->hasExtension(Versioned::class) && $dataObject->hasStages()) {
-                DB::query(sprintf(
-                    "UPDATE %s_Live "
-                    . "SET AppSearchID = %s "
-                    . "WHERE ID = %s",
-                    $table,
-                    $newIdentifier,
-                    $dataObject->ID
-                ));
-            }
-        }
+    public function updateAppSearchID(): void
+    {
+        // remove AppSearchID value if ShowInSearch has been unchecked
     }
 }
