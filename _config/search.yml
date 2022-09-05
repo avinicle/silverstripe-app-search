@@ -1,68 +1,55 @@
 ---
 Name: site-app-search-config
 ---
-# Example
+# Example config
 
-# Enables AppSearch processing of SS objects - done by default
-#SilverStripe\CMS\Model\SiteTree:
-#  extensions:
-#    - SilverStripe\SearchService\Extensions\SearchServiceExtension
-#SilverStripe\Assets\File:
-#  extensions:
-#    - SilverStripe\SearchService\Extensions\SearchServiceExtension
-
-## Add functions to be used throughout the site.
-#PageController:
-#  extensions:
-#    - Pikselin\AppSearch\Extensions\AppSearchPageControllerExtension
-
-# AppSearch index config - what objects to index and which fields in each
-SilverStripe\SearchService\Service\IndexConfiguration:
-  indexes:
-    ghsl:
-      includeClasses:
-        SilverStripe\CMS\Model\SiteTree:
-          fields:
-            title:
-              property: Title
-            last_edited:
-              property: LastEdited
-            link:
-              property: Link
-            classname_short:
-              property: ClassName.ShortName
-        HSEventPage:
-          fields:
-            date:
-              property: Date
-            email:
-              property: Email
-            location:
-              property: Location
-            phone:
-              property: Phone
-        SilverStripe\Assets\File:
-          fields:
-            title:
-              property: Title
-            file_type:
-              property: Extension
-            filename:
-              property: Filename
-            link:
-              property: URL
-            last_edited:
-              property: LastEdited
-        DocumentPage:
-          fields:
-            description:
-              property: Description
-            file:
-              property: Document.Title
-            file_type:
-              property: Document.Extension
-
-
-# xpath selector for what to index in the 'page_content' field.
-SilverStripe\SearchService\Service\PageCrawler:
-  content_xpath_selector: "//*[contains(@class, 'page-content')]"
+## AppSearch index config - what objects to index and which fields in each
+#SilverStripe\SearchService\Service\IndexConfiguration:
+#  indexes:
+#    ghsl:
+#      includeClasses:
+#        SilverStripe\CMS\Model\SiteTree:
+#          fields:
+#            title:
+#              property: Title
+#            last_edited:
+#              property: LastEdited
+#            link:
+#              property: Link
+#            classname_short:
+#              property: ClassName.ShortName
+#        HSEventPage:
+#          fields:
+#            date:
+#              property: Date
+#            email:
+#              property: Email
+#            location:
+#              property: Location
+#            phone:
+#              property: Phone
+#        SilverStripe\Assets\File:
+#          fields:
+#            title:
+#              property: Title
+#            file_type:
+#              property: Extension
+#            filename:
+#              property: Filename
+#            link:
+#              property: URL
+#            last_edited:
+#              property: LastEdited
+#        DocumentPage:
+#          fields:
+#            description:
+#              property: Description
+#            file:
+#              property: Document.Title
+#            file_type:
+#              property: Document.Extension
+#
+#
+## xpath selector for what to index in the 'page_content' field.
+#SilverStripe\SearchService\Service\PageCrawler:
+#  content_xpath_selector: "//*[contains(@class, 'page-content')]"
