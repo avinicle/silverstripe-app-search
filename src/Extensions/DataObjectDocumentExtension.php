@@ -23,6 +23,7 @@ class DataObjectDocumentExtension extends Extension
      * - this should really only be processed when the object is actually added to the index
      * - actually grab the id from the AppSearch
      * - remove the value when object is removed from index
+     * (mitigated by the onBeforePublish() in AppSearchDataObjectExtension)
      *
      * @param $attributes
      * @return void

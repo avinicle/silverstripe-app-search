@@ -10,7 +10,8 @@ use SilverStripe\SearchService\Service\IndexConfiguration;
 use SilverStripe\SearchService\Service\Traits\ConfigurationAware;
 
 /**
- * Add/re-arrange search-related fields for DataObject admin forms.
+ * - Add/re-arrange search-related fields for DataObject admin forms.
+ * - Remove AppSearchID value if ShowInSearch has been unchecked.
  */
 class AppSearchDataObjectExtension extends DataExtension
 {
@@ -58,15 +59,20 @@ class AppSearchDataObjectExtension extends DataExtension
     }
 
     /**
-     * @throws Exception
+     * Remove AppSearchID value if ShowInSearch has been unchecked.
+     * This is because the function where the AppSearchID is updated isn't called
+     * when a page should be removed from index.
+     *
+     * @return void
+     * @throws \SilverStripe\ORM\ValidationException
      */
-    public function onAfterPublish()
+    public function onBeforePublish()
     {
-        $this->owner->updateAppSearchID();
-    }
+        $showInSearch = $this->owner->dbObject('ShowInSearch');
 
-    public function updateAppSearchID(): void
-    {
-        // remove AppSearchID value if ShowInSearch has been unchecked
+        if (!$showInSearch->getValue()) {
+            $this->owner->AppSearchID = null;
+            $this->owner->write();
+        }
     }
 }
