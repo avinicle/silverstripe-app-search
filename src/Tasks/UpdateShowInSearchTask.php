@@ -21,6 +21,8 @@ use SilverStripe\Security\Permission;
  * No adverse effect when run more than once but be very careful as it will change all file records.
  *
  * You can use this task as a base to tweak the ShowInSearch values of other classes.
+ *
+ * TODO: add extra checks/steps before this is run (if this is necessary?)
  */
 class UpdateShowInSearchTask extends BuildTask
 {
@@ -30,7 +32,7 @@ class UpdateShowInSearchTask extends BuildTask
 
     protected $title = 'Update the ShowInSearch value of all existing file records';
 
-    protected $description = 'Update the ShowInSearch value of all existing records in the File class. '
+    protected $description = 'DANGEROUS TASK: Update the ShowInSearch value of all existing records in the File class. '
     . 'Sets all folders and images to not be searchable, because ShowInSearch is true by default, '
     . "and sets all files to the value specified by IndexFileConfiguration's indexable_default_value directive. "
     . "Useful when applying this module to existing sites and existing files don't have the right values. ";
