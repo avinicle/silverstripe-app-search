@@ -1,7 +1,7 @@
 {
     "name": "pikselin/silverstripe-app-search",
     "description": "Pikselin Elastic AppSearch",
-    "type": "silverstripe-module",
+    "type": "silverstripe-vendormodule",
     "authors": [
         {
             "name": "Pikselin",
