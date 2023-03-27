@@ -25,7 +25,7 @@ SilverStripe\CMS\Model\SiteTree:
 # Add functions to be used throughout the site.
 PageController:
   extensions:
-    - Pikselin\AppSearch\Extensions\AppSearchPageControllerExtension
+    - Pikselin\AppSearch\Extensions\AppSearchResultsPageControllerExtension
 
 # Populates the AppSearchID value
 SilverStripe\SearchService\DataObject\DataObjectDocument:

@@ -2,11 +2,11 @@
 
 namespace Pikselin\AppSearch\Extensions;
 
-use Pikselin\AppSearch\PageTypes\SearchPage;
+use Pikselin\AppSearch\PageTypes\SearchResultsPage;
 use SilverStripe\Core\Extension;
 use SilverStripe\ORM\DataObject;
 
-class AppSearchPageControllerExtension extends Extension
+class AppSearchResultsPageControllerExtension extends Extension
 {
     /**
      * Link to the search page (and there can only be one) for use in header search form.
@@ -14,8 +14,8 @@ class AppSearchPageControllerExtension extends Extension
      * @return mixed
      */
     public function SearchPageLink() {
-        if (DataObject::get_one(SearchPage::class)) {
-            return SearchPage::get()->first()->Link();
+        if (DataObject::get_one(SearchResultsPage::class)) {
+            return SearchResultsPage::get()->first()->Link();
         }
     }
 }
