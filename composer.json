@@ -13,7 +13,7 @@
         "silverstripe", "elastic", "search", "app search"
     ],
     "require": {
-        "silverstripe/silverstripe-search-service": "^1.1",
+        "silverstripe/silverstripe-search-service": "^2.0.3",
         "phpoffice/phpword": "^0.18.3",
         "smalot/pdfparser": "^2.2",
         "aspera/xlsx-reader": "^1.0",
