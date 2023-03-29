@@ -10,6 +10,7 @@ What this module does:
   - Excel spreadsheets (xls)
 - Includes a search results page and controller used for searching the whole site. It's called 'Search Results' page
 so as not to conflict with any existing 'Search' page and allows for an easier transition, if this is required. 
+  - Has content-loadable elements like the results per page or the "no results" copy. 
 - Task to update existing ShowInSearch values for Files.
 - Add an AppSearchID field and a separate CMS Search tab - including the Files data object.
 - AppSearch querier service, which can return a paginated list (as used in the search controller) or raw AppSearch
@@ -61,7 +62,8 @@ functionality to enforce this.
 ```
 _config/search.yml
 ```
-- All images and files's ShowInSearch default value is set ti true, so you may want to run some tasks to update these 
+- Check appsearch.yml and override the config as necessary.
+- All images and files's ShowInSearch default value is set to true, so you may want to run some tasks to update these 
 values before triggering a reindex of the site. More information about pertinent tasks are in the [Tasks section]
   (#tasks).
 - Make sure ProcessJobQueueTask cronjob has been set up:
@@ -83,14 +85,9 @@ wrong.
 - The function where the AppSearchID is updated isn't called when a page should be removed from index. 
 As a result, the AppSearchID field can have a value even if it has been removed from the index though this has been 
 mitigated by the onBeforePublish() in AppSearchDataObjectExtension class.
-- Created our own AppSearchService because app-search-php is deprecated but silverstripe-search-service still uses it.
-Once they update their code, we'll have to refactor ours.
-- AppSearch queries should use enterprise-search-php module code but that doesn't seem to work.
-  We'll have to use that at some point though because elastic/app-search-php is deprecated.
 
 ## To do
 - Add some default JS and CSS so this can be used out of the box with just minor tweaks.
 - Make each file type parser its own service so that each file type parser can be customised.
 - Issues with AppSearchID (outlined here: src/Extensions/DataObjectDocumentExtension.php)
-- Tidy up AppSearchService once silverstripe-search-service has stopped using the deprecated app-search-php or if 
-we can get enterprise-search-php to work.
+- Better error indicators when using AppSearch.
