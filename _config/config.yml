@@ -18,11 +18,10 @@ SilverStripe\Core\Injector\Injector:
     constructor:
       configuration: '%$SilverStripe\SearchService\Service\IndexConfiguration'
 
-  # AppSearch client using enterprise
-  Pikselin\AppSearch\Services\AppSearchService:
-    properties:
-      privateAPIKey: '`APP_SEARCH_API_KEY`'
-      apiEndpoint: '`APP_SEARCH_ENDPOINT`'
+  # Search using AppSearch
+  Pikselin\AppSearch\Services\AppSearchQuerier:
+    constructor:
+      client: '%$Elastic\EnterpriseSearch\Client'
 
   # Task for updating ShowInSearch values
   Pikselin\AppSearch\Tasks\UpdateShowInSearchTask:

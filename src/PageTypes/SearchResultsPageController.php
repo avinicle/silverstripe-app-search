@@ -7,6 +7,8 @@ use Pikselin\AppSearch\Services\AppSearchQuerier;
 use SilverStripe\Assets\File;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Core\Config\Configurable;
+use SilverStripe\Core\Convert;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\FieldList;
@@ -19,7 +21,7 @@ use SilverStripe\ORM\PaginatedList;
 
 class SearchResultsPageController extends PageController
 {
-    const RESULTS_PER_PAGE = 1;
+    use Configurable;
 
     /**
      * Process the search request by using the AppSearchQuerier service.
@@ -38,7 +40,9 @@ class SearchResultsPageController extends PageController
             ];
         }
 
-        $searchText = $request->getVar('search');
+        $searchText = (string) $request->getVar('search');
+        $searchText = $this->sanitiseKeywords($searchText);
+        $includeDocs = $request->getVar('includeDocs');
 
         // figure out where we're at if paginating
         // SS paginated lists start at 0 but AppSearch current page should start at 1
@@ -47,54 +51,58 @@ class SearchResultsPageController extends PageController
             : 1;
 
         // are we including documents? if not, only include pages that have SiteTree record_base_class
-        $includeDocs = ($request->getVar('includeDocs') === 'yes')
+        $filters = ($includeDocs === 'yes')
             ? []
             : ['record_base_class' => SiteTree::class];
 
         $resultsField = [
             'source_class'=> [
-                'raw' => []
+                'raw' => (object)[]
             ],
             'record_id'=> [
-                'raw' => []
+                'raw' => (object)[]
             ],
             'title'=> [
-                'raw' => []
+                'raw' => (object)[]
             ],
             'link'=> [
-                'raw' => []
+                'raw' => (object)[]
             ],
             'page_content' => [
                 'snippet' => [
                     'size' => 300,
                     'fallback' => true
                 ],
-                'raw' => []
-            ],
-            'file_type'=> [
-                'raw' => []
-            ],
-            'filename'=> [
-                'raw' => []
-            ],
-            'file_content'=> [
+                'raw' => (object)[]
+            ]
+        ];
+
+        // Add in the file fields if files are to be included
+        if ($includeDocs) {
+            $resultsField['file_type'] = [
+                'raw' => (object)[]
+            ];
+            $resultsField['filename'] = [
+                'raw' => (object)[]
+            ];
+            $resultsField['file_content'] = [
                 'snippet' => [
                     'size' => 300,
                     'fallback' => true
                 ],
-                'raw' => []
-            ]
-        ];
+                'raw' => (object)[]
+            ];
+        }
 
         try {
             $searchParams = [
                 // pagination parameters
                 'page' => [
-                    'size' => self::RESULTS_PER_PAGE,
+                    'size' => $this->ResultsPerPage,
                     'current' => $page
                 ],
                 // filters
-                'filters' => $includeDocs,
+                'filters' => $filters,
                 // result fields to fetch
                 'result_fields' => $resultsField,
             ];
@@ -174,6 +182,23 @@ class SearchResultsPageController extends PageController
     }
 
     /**
+     * Sanitise search terms.
+     *
+     * @param string $terms
+     * @return array|string
+     */
+    public function sanitiseKeywords(string $terms = '')
+    {
+        if (!empty($terms)) {
+            // sanitise input
+            $terms = preg_replace('#<script(.*?)>(.*?)</script>#is', '', $terms);
+            $terms = Convert::raw2xml($terms);
+        }
+
+        return $terms;
+    }
+
+    /**
      * Takes the results array from AppSearch and turns it into an
      * ArrayList for use in the front-end template
      *
@@ -246,19 +271,23 @@ class SearchResultsPageController extends PageController
         $fields = FieldList::create();
 
         // add our text search
-        $fields->push(
-            TextField::create('search', 'Search keyword')
-                ->addExtraClass('standard-input form-text st-default-search-input')
-                ->setAttribute('size', '20')
-                ->setName('search')
-                ->setFieldHolderTemplate('Forms/Searchfield_holder')
-        );
+        $keywordsField = TextField::create('search', 'Search keyword')
+            ->addExtraClass('standard-input form-text st-default-search-input')
+            ->setAttribute('size', '20')
+            ->setName('search')
+            ->setFieldHolderTemplate('Forms/Searchfield_holder');
+        $keywordsField->setInputType('search');
+        if ($this->KeywordsPlaceholderText) {
+            $keywordsField->setAttribute('placeholder', $this->KeywordsPlaceholderText);
+        }
+        $fields->push($keywordsField);
 
-        $includeDocs = CheckboxField::create('includeDocs', 'Include documents (PDFs, spreadsheets)')
-            ->setFieldHolderTemplate('Forms/Checkbox_holder');
-
-        // our 'include docs' toggle
-        $fields->push($includeDocs);
+        // 'include docs' toggle
+        if ($this->config()->display_include_docs_checkbox) {
+            $includeDocs = CheckboxField::create('includeDocs', 'Include documents (PDFs, spreadsheets)')
+                ->setFieldHolderTemplate('Forms/Checkbox_holder');
+            $fields->push($includeDocs);
+        }
 
         $form = Form::create(
             $this,

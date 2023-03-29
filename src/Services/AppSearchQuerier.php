@@ -4,22 +4,23 @@ namespace Pikselin\AppSearch\Services;
 
 use Elastic\EnterpriseSearch\AppSearch\Request;
 use Elastic\EnterpriseSearch\AppSearch\Schema;
+use Elastic\EnterpriseSearch\AppSearch\Schema\PaginationResponseObject;
+use Elastic\EnterpriseSearch\AppSearch\Schema\SimpleObject;
 use Elastic\EnterpriseSearch\Client;
 use Psr\Log\LoggerInterface;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\ArrayList;
-use SilverStripe\ORM\FieldType\DBText;
 use SilverStripe\ORM\PaginatedList;
+use SilverStripe\SearchService\Exception\IndexingServiceException;
+use SilverStripe\SearchService\Extensions\SearchServiceExtension;
+use SilverStripe\SearchService\Service\EnterpriseSearch\EnterpriseSearchService;
 use SilverStripe\View\ArrayData;
+use Throwable;
 
 /**
  * AppSearch search-related functions.
- *
- * TODO:
- * Has enterprise-search-php module code but that doesn't seem to work. We'll have to use that at some point though
- * because elastic/app-search-php is deprecated.
  */
 class AppSearchQuerier
 {
@@ -27,97 +28,124 @@ class AppSearchQuerier
     use Configurable;
 
     /**
-     * @var string
-     */
-    protected $engine;
-
-    /**
      * @var Client|null
      */
-    protected $client;
-
-    protected $appSearch;
+    private Client $client;
 
     /**
-     * Set the AppSearch client and set the engine.
+     * Set the EnterpriseSearch client and set the engine.
      */
-    public function __construct()
+    public function __construct(Client $client)
     {
-        $this->engine = self::getService()->getEngine();
-        $this->client = self::getService()->getClient();
-        $this->appSearch = self::getService()->getClient();
-    }
-
-    /**
-     * Get AppSearch service via AppSearch
-     *
-     * @return AppSearchService
-     */
-    public static function getService()
-    {
-        return Injector::inst()->get(AppSearchService::class);
+        $this->setClient($client);
     }
 
     /**
      * Search AppSearch and return results.
+     * Elastic docs: https://www.elastic.co/guide/en/app-search/current/search.html
+     * Uses the enterprise-search-php search function.
      *
      * $searchParameters example:
      *        $searchParams = [
      *          // pagination parameters
      *          'page' => [
-     *              'size' => self::RESULTS_PER_PAGE,
-     *              'current' => $page
+     *              'size' => 10,
+     *              'current' => 1
      *          ],
      *          // filters
-     *          'filters' => $includeDocs,
+     *          'filters' => [
+     *              'record_base_class' => SiteTree::class
+     *          ],
      *          // result fields to fetch
      *          'result_fields' => [
      *              'source_class'=> [
-     *                  'raw' => []
+     *                  'raw' => (object)[]
      *              ],
      *              'record_id'=> [
-     *                  'raw' => []
+     *                  'raw' => (object)[]
      *              ],
      *              'title'=> [
-     *                  'raw' => []
+     *                  'raw' => (object)[]
      *              ],
      *              'link'=> [
-     *                  'raw' => []
+     *                  'raw' => (object)[]
      *              ],
      *          'page_content' => [
      *              'snippet' => [
      *                  'size' => 300,
      *                  'fallback' => true
      *              ],
-     *              'raw' => []
+     *              'raw' => (object)[]
      *          ]
      *      ];
      *
-     * @param $query
-     * @param $searchParameters
-     * @return \Elastic\EnterpriseSearch\Response\Response|false
+     * @param string $query Search keywords/terms
+     * @param array $searchParameters See example above
+     * @return array|mixed|void|null
+     * @throws IndexingServiceException
      * @throws \Psr\Container\NotFoundExceptionInterface
      */
-    public function search($query = '', $searchParameters = [])
+    public function search(string $query = '', array $searchParameters = [])
     {
         try {
-            // enterprise-search-php module code
-//            $search = new Schema\SearchRequestParams($query);
-////            $search->query = $query;
-////            examples:
-////            $search->precision = 8;
-////            $search->sort = [[Enum::KEY_IN_STOCK => 'desc'], [Enum::KEY_NET_PRICE => 'desc']];
-//
-//            foreach ($searchParameters as $key => $value) {
-//                $search->{$key} = $value;
-//            }
-//
-//            $results = $this->appSearch->search(
-//                new Request\Search($this->engine, $search)
-//            );
+            // transform query and search params as per Schema\SearchRequestParams
+            // example usage:
+            // $search->precision = 8;
+            // $search->sort = [[Enum::KEY_IN_STOCK => 'desc'], [Enum::KEY_NET_PRICE => 'desc']];
+            $search = new Schema\SearchRequestParams($query);
+            $search->query = $query;
 
-            // elastic/app-search-php (deprecated, but works) code
-            return $this->appSearch->search($this->engine, $query, $searchParameters);
+            foreach ($searchParameters as $key => $value) {
+                switch ($key) {
+                    // 'page' should be a Schema\PaginationResponseObject as specified in Schema\SearchRequestParams
+                    case 'page':
+                        $page = new Schema\PaginationResponseObject();
+                        foreach ($value as $k => $v) {
+                            $page->{$k} = $v;
+                        }
+                        $search->{$key} = $page;
+                        break;
+                    case 'search_fields':
+                        // TODO: not currently used so we'll ignore this for now.
+                        // and also because nothing is specified in Schema\SearchFields
+                        break;
+                    default:
+                        if (!empty($v)) {
+                            // should be a Schema\SimpleObject as specified in Schema\SearchRequestParams
+                            $obj = new Schema\SimpleObject();
+                            foreach ($value as $k => $v) {
+                                $obj->{$k} = json_decode(json_encode($v));
+                            }
+                            $search->{$key} = $obj;
+                        }
+                        break;
+                }
+            }
+
+            // determine the engine/index to search from
+            $configuration = SearchServiceExtension::singleton()->getConfiguration();
+            // we're assuming there's only one index/engine so just grab the first one from the config
+            foreach ($configuration->getIndexes() as $index => $data) {
+                $engine = EnterpriseSearchService::environmentizeIndex($index);
+                break;
+            }
+
+            // do the search
+            if (isset($engine) && $engine) {
+                $response = $this->getClient()->appSearch()
+                    ->search(
+                        new Request\Search($engine, $search)
+                    )
+                    ->asArray();
+
+                // there doesn't seem to be a way to get the API error message but just adding this in anyway.
+                $this->handleError($response);
+
+                return $response;
+            }
+
+            // TODO: this should probably indicate a "no engine" found message
+            return null;
         } catch (Throwable $e) {
             Injector::inst()->get(LoggerInterface::class)->error($e);
         }
@@ -126,12 +154,13 @@ class AppSearchQuerier
     /**
      * Returns a paginated list of search results, with each item being the actual SS DataObject.
      *
-     * @param $query
-     * @param $searchParameters
+     * @param string $query
+     * @param array $searchParameters
      * @return PaginatedList
+     * @throws IndexingServiceException
      * @throws \Psr\Container\NotFoundExceptionInterface
      */
-    public function fetchResults($query = '', $searchParameters = [])
+    public function fetchResults(string $query = '', array $searchParameters = [])
     {
         $searchResponse = $this->search($query, $searchParameters);
 
@@ -206,5 +235,62 @@ class AppSearchQuerier
             'ShowingFrom' => $showing_from,
             'ShowingTo' => $showing_to,
         ]);
+    }
+
+    /**
+     * @return Client
+     */
+    public function getClient(): Client
+    {
+        return $this->client;
+    }
+
+    /**
+     * @param Client $client
+     * @return AppSearchQuerier
+     */
+    private function setClient(Client $client): AppSearchQuerier
+    {
+        $this->client = $client;
+
+        return $this;
+    }
+
+    /**
+     * This doesn't seem to work at the moment because the underlying Elastic calls just doesn't seem to
+     * return errors. Leaving this anyway.
+     *
+     * @throws IndexingServiceException
+     */
+    private function handleError(?array $responseBody): void
+    {
+        if (!is_array($responseBody)) {
+            return;
+        }
+
+        $errors = array_column($responseBody, 'errors');
+
+        if (!$errors) {
+            return;
+        }
+
+        $allErrors = [];
+
+        foreach ($errors as $errorGroup) {
+            $allErrors = array_merge($allErrors, $errorGroup);
+        }
+
+        if (!$allErrors) {
+            return;
+        }
+
+        $message = sprintf(
+            'EnterpriseSearch API error: %s',
+            print_r($allErrors, true)
+        );
+
+        Injector::inst()->get(LoggerInterface::class)->error($message);
+
+        throw new IndexingServiceException($message);
     }
 }

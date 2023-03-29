@@ -11,3 +11,6 @@ Pikselin\AppSearch\Services\IndexFileConfiguration:
   # field name for the parsed contents of a file
   file_content_field: file_content
 
+Pikselin\AppSearch\PageTypes\SearchResultsPageController:
+  # display 'include docs' checkbox in search form?
+  display_include_docs_checkbox: true
