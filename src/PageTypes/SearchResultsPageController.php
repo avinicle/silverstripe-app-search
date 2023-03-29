@@ -50,11 +50,13 @@ class SearchResultsPageController extends PageController
             ? (int)$request->getVar('start') + 1
             : 1;
 
+        // elastic docs: https://www.elastic.co/guide/en/app-search/current/filters.html
         // are we including documents? if not, only include pages that have SiteTree record_base_class
         $filters = ($includeDocs === 'yes')
             ? []
             : ['record_base_class' => SiteTree::class];
 
+        // elastic docs: https://www.elastic.co/guide/en/app-search/current/result-fields-highlights.html
         $resultsField = [
             'source_class'=> [
                 'raw' => (object)[]

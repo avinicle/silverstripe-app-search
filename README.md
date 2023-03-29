@@ -85,6 +85,8 @@ wrong.
 - The function where the AppSearchID is updated isn't called when a page should be removed from index. 
 As a result, the AppSearchID field can have a value even if it has been removed from the index though this has been 
 mitigated by the onBeforePublish() in AppSearchDataObjectExtension class.
+- AppSearchQuerier assumes there is only one index/engine (per environment). If there are more indices, the code 
+will have to be updated.
 
 ## To do
 - Add some default JS and CSS so this can be used out of the box with just minor tweaks.

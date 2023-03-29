@@ -21,6 +21,7 @@ use Throwable;
 
 /**
  * AppSearch search-related functions.
+ * - assumes there is only one index/engine (per environment)
  */
 class AppSearchQuerier
 {
@@ -28,12 +29,14 @@ class AppSearchQuerier
     use Configurable;
 
     /**
+     * EnterpriseSearch client
+     * 
      * @var Client|null
      */
     private Client $client;
 
     /**
-     * Set the EnterpriseSearch client and set the engine.
+     * Set the EnterpriseSearch client
      */
     public function __construct(Client $client)
     {
