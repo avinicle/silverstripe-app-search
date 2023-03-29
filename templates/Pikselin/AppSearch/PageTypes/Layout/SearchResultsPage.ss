@@ -29,7 +29,13 @@
                         <% end_loop %>
                     </ul>
                 <% else %>
-                    <div>No results for that search.</div>
+                    <div>
+                        <% if $NoResultsContent %>
+                            $NoResultsContent
+                        <% else %>
+                            <p>No results for that search.</p>
+                        <% end_if %>
+                    </div>
                 <% end_if %>
             </div>
             <% with $Results %><% include Pikselin\AppSearch\PageTypes\Includes\Pagination %><% end_with %>
