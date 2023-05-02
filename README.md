@@ -72,6 +72,28 @@ values before triggering a reindex of the site. More information about pertinent
 ```
 - Trigger a full site index from Admin > Search Service.
 
+### Platform.sh
+There are a few extra steps to do to make this work in a Platform.sh host.
+- Patform.sh doesn't respect 'only' directives in SilverStripe yml config files so the enterprisesearch.yml file in `vendor/silverstripe/silverstripe-search-service/_config/enterprisesearch.yml` should be copied in the site's config with the 'only' directives removed and the config name changed.
+- Update `app/_platformsh.php` to make extra env variables work
+```
+    // Used in index naming variations
+    if(isset($variables['SS_ENVIRONMENT_TYPE'])) {
+        Environment::setEnv('SS_ENVIRONMENT_TYPE', $variables['SS_ENVIRONMENT_TYPE']);
+    }
+
+    // Allow for Elastic search environment vars
+    if(isset($variables['ENTERPRISE_SEARCH_API_KEY'])) {
+        Environment::setEnv('ENTERPRISE_SEARCH_API_KEY', $variables['ENTERPRISE_SEARCH_API_KEY']);
+    }
+    if(isset($variables['ENTERPRISE_SEARCH_ENDPOINT'])) {
+        Environment::setEnv('ENTERPRISE_SEARCH_ENDPOINT', $variables['ENTERPRISE_SEARCH_ENDPOINT']);
+    }
+```
+- Make sure these variables are set on every Platform.sh environment.
+
+Examples of all these can be seen in the Muka Tangata site.
+
 ## Tasks
 The UpdateShowInSearchTask updates the ShowInSearch value of all existing records in the File class. 
 All files, images and folders have ShowInSearch ticked by default.
