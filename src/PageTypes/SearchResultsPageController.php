@@ -118,20 +118,30 @@ class SearchResultsPageController extends PageController
             return ['Results' => false, 'isSearch' => true];
         }
 
-        $paginatedList = PaginatedList::create($this->parseResults($searchResponse['results']));
+        if ($searchResponse && $searchResponse['results']) {
+            $paginatedList = PaginatedList::create($this->parseResults($searchResponse['results']));
 
-        if ($searchResponse && $searchResponse['meta']) {
-            $paginatedList = $paginatedList
-                ->setCurrentPage($searchResponse['meta']['page']['current']-1)
-                ->setTotalItems($searchResponse['meta']['page']['total_results'])
-                ->setLimitItems(false)
-                ->setPageStart(($searchResponse['meta']['page']['current'] * $searchResponse['meta']['page']['size']) -1)
-                ->setPageLength($searchResponse['meta']['page']['size']);
+            if ($searchResponse['meta']) {
+                $paginatedList = $paginatedList
+                    ->setCurrentPage($searchResponse['meta']['page']['current']-1)
+                    ->setTotalItems($searchResponse['meta']['page']['total_results'])
+                    ->setLimitItems(false)
+                    ->setPageStart(($searchResponse['meta']['page']['current'] * $searchResponse['meta']['page']['size']) -1)
+                    ->setPageLength($searchResponse['meta']['page']['size']);
+            }
+
+            return [
+                'Info' => AppSearchQuerier::parseInfo($searchResponse['meta']),
+                'Results' => $paginatedList,
+                'Search' => $searchText,
+                'isSearch' => true,
+            ];
         }
 
+        // you probably got here because Elastic isn't responding properly
         return [
-            'Info' => AppSearchQuerier::parseInfo($searchResponse['meta']),
-            'Results' => $paginatedList,
+            'Info' => '',
+            'Results' => false,
             'Search' => $searchText,
             'isSearch' => true,
         ];
